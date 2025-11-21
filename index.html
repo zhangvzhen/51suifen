@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>通信信号分析与处理 - 思维导图</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#4158D0',
+                        secondary: '#C850C0',
+                        accent: '#FFCC70',
+                        dark: '#2A2A2A',
+                        light: '#F8F9FA',
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                    },
+                    boxShadow: {
+                        'node': '0 2px 8px rgba(0, 0, 0, 0.08)',
+                        'node-hover': '0 4px 12px rgba(0, 0, 0, 0.12)',
+                    }
+                }
+            }
+        }
+    </script>
+    <style type="text/tailwindcss">
+        @layer utilities {
+            .mindmap-container {
+                @apply pl-4 pr-2 py-4 relative; /* 确保容器是相对定位，作为层级参考 */
+            }
+            .mindmap-node {
+                @apply relative py-1.5 pl-8 transition-all duration-300;
+                z-index: 1; /* 基础层级 */
+            }
+            .node-card {
+                @apply rounded-lg p-3 cursor-pointer transition-all duration-200 shadow-node hover:shadow-node-hover;
+                position: relative;
+                z-index: 2; /* 卡片层级高于连接线 */
+            }
+            .node-connector {
+                @apply absolute left-3 top-1/2 w-0.5 bg-gray-300 -translate-y-1/2;
+                /* 关键修复：连接线高度改为自动，且层级低于卡片 */
+                height: auto;
+                bottom: -1.5rem; /* 延伸到底部子节点 */
+                z-index: 0;
+            }
+            .node-dot {
+                @apply absolute left-2.5 top-1/2 w-2 h-2 rounded-full bg-gray-400 -translate-y-1/2 z-10;
+            }
+            .node-toggle {
+                @apply absolute left-0 top-1/2 w-5 h-5 flex items-center justify-center rounded-full bg-white border border-gray-300 cursor-pointer z-20 -translate-y-1/2 text-gray-600 hover:bg-gray-50;
+            }
+            
+            /* Level Specific Styles */
+            .node-level-1 .node-card {
+                @apply bg-primary text-white text-lg font-bold w-fit;
+            }
+            .node-level-1 .node-connector {
+                @apply bg-primary/40;
+            }
+            .node-level-1 .node-dot {
+                @apply bg-primary;
+            }
+
+            .node-level-2 .node-card {
+                @apply bg-secondary/10 text-secondary text-base font-semibold w-fit;
+            }
+            .node-level-2 .node-connector {
+                @apply bg-secondary/30;
+            }
+            .node-level-2 .node-dot {
+                @apply bg-secondary;
+            }
+
+            .node-level-3 .node-card {
+                @apply bg-gray-100 text-gray-700 text-sm w-fit;
+            }
+            .node-level-3 .node-connector {
+                @apply bg-gray-300;
+            }
+            .node-level-3 .node-dot {
+                @apply bg-gray-400;
+            }
+            
+            .node-children {
+                @apply overflow-visible transition-all duration-300 ease-in-out;
+                /* 关键修复：溢出改为可见，避免子节点被截断 */
+                height: 0;
+                opacity: 0;
+                visibility: hidden;
+            }
+            .node-children.expanded {
+                height: auto;
+                opacity: 1;
+                visibility: visible;
+            }
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-gray-50 to-gray-100 min-h-screen">
+    <header class="bg-white shadow-md py-4 px-6 sticky top-0 z-50">
+        <div class="container mx-auto flex justify-between items-center">
+            <h1 class="text-[clamp(1.5rem,3vw,2rem)] font-bold text-dark">
+                <i class="fa fa-sitemap mr-2 text-primary"></i>通信信号分析与处理
+            </h1>
+            <div class="flex gap-3">
+                <button id="expandAll" class="px-4 py-2 bg-primary text-white rounded-lg hover:bg-primary/90 transition-colors flex items-center gap-2 shadow-md hover:shadow-lg">
+                    <i class="fa fa-plus-square"></i>全部展开
+                </button>
+                <button id="collapseAll" class="px-4 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 transition-colors flex items-center gap-2 shadow-sm hover:shadow">
+                    <i class="fa fa-minus-square"></i>全部收起
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <main class="container mx-auto py-8 px-6">
+        <div class="max-w-4xl mx-auto bg-white rounded-xl shadow-xl p-6 md:p-8 relative">
+            <!-- 思维导图容器 -->
+            <div class="mindmap-container">
+                <!-- 根节点 -->
+                <div class="mindmap-node node-level-1">
+                    <div class="node-toggle" data-toggle="root">
+                        <i class="fa fa-minus"></i>
+                    </div>
+                    <div class="node-dot"></div>
+                    <div class="node-card">通信信号分析与处理</div>
+                    <div class="node-children expanded" id="root-children">
+                        <!-- 第1章 -->
+                        <div class="mindmap-node node-level-2">
+                            <div class="node-toggle" data-toggle="chapter1">
+                                <i class="fa fa-plus"></i>
+                            </div>
+                            <div class="node-dot"></div>
+                            <div class="node-card">1. 绪论与信号预处理</div>
+                            <div class="node-connector"></div>
+                            <div class="node-children" id="chapter1-children">
+                                <div class="mindmap-node node-level-3">
+                                    <div class="node-toggle" data-toggle="chapter1-1">
+                                        <i class="fa fa-plus"></i>
+                                    </div>
+                                    <div class="node-dot"></div>
+                                    <div class="node-card">概率论与随机过程发展</div>
+                                    <div class="node-connector"></div>
+                                    <div class="node-children" id="chapter1-1-children">
+                                        <div class="mindmap-node node-level-3"><div class="node-card">史前/萌芽/古典/公理化阶段</div></div>
+                                        <div class="mindmap-node node-level-3"><div class="node-card">核心定理（大数定律/中心极限）</div></div>
+                                    </div>
+                                </div>
+                                <div class="mindmap-node node-level-3">
+                                    <div class="node-toggle" data-toggle="chapter1-2">
+                                        <i class="fa fa-plus"></i>
+                                    </div>
+                                    <div class="node-dot"></div>
+                                    <div class="node-card">基础概率概念</div>
+                                    <div class="node-connector"></div>
+                                    <div class="node-children" id="chapter1-2-children">
+                                        <div class="mindmap-node node-level-3"><div class="node-card">概率公理化定义</div></div>
+                                        <div class="mindmap-node node-level-3"><div class="node-card">概率空间与随机事件</div></div>
+                                    </div>
+                                </div>
+                                <div class="mindmap-node node-level-3">
+                                    <div class="node-toggle" data-toggle="chapter1-3">
+                                        <i class="fa fa-plus"></i>
+                                    </div>
+                                    <div class="node-dot"></div>
+                                    <div class="node-card">核心概率公式</div>
+                                    <div class="node-connector"></div>
+                                    <div class="node-children" id="chapter1-3-children">
+                                        <div class="mindmap-node node-level-3"><div class="node-card">条件概率/全概率公式</div></div>
+                                        <div class="mindmap-node node-level-3"><div class="node-card">贝叶斯公式及应用</div></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 第2章 -->
+                        <div class="mindmap-node node-level-2">
+                            <div class="node-toggle" data-toggle="chapter2">
+                                <i class="fa fa-plus"></i>
+                            </div>
+                            <div class="node-dot"></div>
+                            <div class="node-card">2. 随机变量与数字特征</div>
+                            <div class="node-connector"></div>
+                            <div class="node-children" id="chapter2-children">
+                                <div class="mindmap-node node-level-3">
+                                    <div class="node-toggle" data-toggle="chapter2-1">
+                                        <i class="fa fa-plus"></i>
+                                    </div>
+                                    <div class="node-dot"></div>
+                                    <div class="node-card">随机变量基础</div>
+                                    <div class="node-connector"></div>
+                                    <div class="node-children" id="chapter2-1-children">
+                                        <div class="mindmap-node node-level-3"><div class="node-card">定义与分布函数</div></div>
+                                        <div class="mindmap-node node-level-3"><div class="node-card">常见分布类型</div></div>
+                                    </div>
+                                </div>
+                                <div class="mindmap-node node-level-3">
+                                    <div class="node-toggle" data-toggle="chapter2-2">
+                                        <i class="fa fa-plus"></i>
+                                    </div>
+                                    <div class="node-dot"></div>
+                                    <div class="node-card">数字特征体系</div>
+                                    <div class="node-connector"></div>
+                                    <div class="node-children" id="chapter2-2-children">
+                                        <div class="mindmap-node node-level-3"><div class="node-card">期望/方差/均方值</div></div>
+                                        <div class="mindmap-node node-level-3"><div class="node-card">相关系数与协方差矩阵</div></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 第3章 -->
+                        <div class="mindmap-node node-level-2">
+                            <div class="node-toggle" data-toggle="chapter3">
+                                <i class="fa fa-plus"></i>
+                            </div>
+                            <div class="node-dot"></div>
+                            <div class="node-card">3. 随机过程基础</div>
+                            <div class="node-connector"></div>
+                            <div class="node-children" id="chapter3-children">
+                                <div class="mindmap-node node-level-3">
+                                    <div class="node-toggle" data-toggle="chapter3-1">
+                                        <i class="fa fa-plus"></i>
+                                    </div>
+                                    <div class="node-dot"></div>
+                                    <div class="node-card">随机过程定义与收敛</div>
+                                    <div class="node-connector"></div>
+                                    <div class="node-children" id="chapter3-1-children">
+                                        <div class="mindmap-node node-level-3"><div class="node-card">定义与核心要素</div></div>
+                                        <div class="mindmap-node node-level-3"><div class="node-card">收敛关系（均方/依概率）</div></div>
+                                    </div>
+                                </div>
+                                <div class="mindmap-node node-level-3">
+                                    <div class="node-toggle" data-toggle="chapter3-2">
+                                        <i class="fa fa-plus"></i>
+                                    </div>
+                                    <div class="node-dot"></div>
+                                    <div class="node-card">平稳与遍历性</div>
+                                    <div class="node-connector"></div>
+                                    <div class="node-children" id="chapter3-2-children">
+                                        <div class="mindmap-node node-level-3"><div class="node-card">严平稳与宽平稳</div></div>
+                                        <div class="mindmap-node node-level-3"><div class="node-card">遍历性判定与应用</div></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 第4章 -->
+                        <div class="mindmap-node node-level-2">
+                            <div class="node-toggle" data-toggle="chapter4">
+                                <i class="fa fa-plus"></i>
+                            </div>
+                            <div class="node-dot"></div>
+                            <div class="node-card">4. 功率谱与噪声分析</div>
+                            <div class="node-connector"></div>
+                            <div class="node-children" id="chapter4-children">
+                                <div class="mindmap-node node-level-3">
+                                    <div class="node-toggle" data-toggle="chapter4-1">
+                                        <i class="fa fa-plus"></i>
+                                    </div>
+                                    <div class="node-dot"></div>
+                                    <div class="node-card">功率谱密度</div>
+                                    <div class="node-connector"></div>
+                                    <div class="node-children" id="chapter4-1-children">
+                                        <div class="mindmap-node node-level-3"><div class="node-card">维纳-辛钦公式</div></div>
+                                        <div class="mindmap-node node-level-3"><div class="node-card">帕塞瓦尔定理应用</div></div>
+                                    </div>
+                                </div>
+                                <div class="mindmap-node node-level-3">
+                                    <div class="node-toggle" data-toggle="chapter4-2">
+                                        <i class="fa fa-plus"></i>
+                                    </div>
+                                    <div class="node-dot"></div>
+                                    <div class="node-card">噪声特性分析</div>
+                                    <div class="node-connector"></div>
+                                    <div class="node-children" id="chapter4-2-children">
+                                        <div class="mindmap-node node-level-3"><div class="node-card">白噪声与高斯白噪声</div></div>
+                                        <div class="mindmap-node node-level-3"><div class="node-card">互功率谱密度</div></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 第5章 -->
+                        <div class="mindmap-node node-level-2">
+                            <div class="node-toggle" data-toggle="chapter5">
+                                <i class="fa fa-plus"></i>
+                            </div>
+                            <div class="node-dot"></div>
+                            <div class="node-card">5. 线性系统与信号通过</div>
+                            <div class="node-connector"></div>
+                            <div class="node-children" id="chapter5-children">
+                                <div class="mindmap-node node-level-3">
+                                    <div class="node-toggle" data-toggle="chapter5-1">
+                                        <i class="fa fa-plus"></i>
+                                    </div>
+                                    <div class="node-dot"></div>
+                                    <div class="node-card">线性时不变系统</div>
+                                    <div class="node-connector"></div>
+                                    <div class="node-children" id="chapter5-1-children">
+                                        <div class="mindmap-node node-level-3"><div class="node-card">系统性质（因果/稳定）</div></div>
+                                        <div class="mindmap-node node-level-3"><div class="node-card">冲激响应与传递函数</div></div>
+                                    </div>
+                                </div>
+                                <div class="mindmap-node node-level-3">
+                                    <div class="node-toggle" data-toggle="chapter5-2">
+                                        <i class="fa fa-plus"></i>
+                                    </div>
+                                    <div class="node-dot"></div>
+                                    <div class="node-card">随机过程通过系统</div>
+                                    <div class="node-connector"></div>
+                                    <div class="node-children" id="chapter5-2-children">
+                                        <div class="mindmap-node node-level-3"><div class="node-card">时域统计特性传递</div></div>
+                                        <div class="mindmap-node node-level-3"><div class="node-card">频域功率谱传递</div></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 第6章 -->
+                        <div class="mindmap-node node-level-2">
+                            <div class="node-toggle" data-toggle="chapter6">
+                                <i class="fa fa-plus"></i>
+                            </div>
+                            <div class="node-dot"></div>
+                            <div class="node-card">6. 窄带过程与希尔伯特变换</div>
+                            <div class="node-connector"></div>
+                            <div class="node-children" id="chapter6-children">
+                                <div class="mindmap-node node-level-3"><div class="node-card">希尔伯特变换性质</div></div>
+                                <div class="mindmap-node node-level-3"><div class="node-card">窄带随机过程表达</div></div>
+                                <div class="mindmap-node node-level-3"><div class="node-card">包络与相位概率特性</div></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer class="bg-dark text-white py-4 px-6 mt-12">
+        <div class="container mx-auto text-center text-sm">
+            <p>© 2025 通信信号分析与处理思维导图 | 仿 Xmind 风格 | 支持逐级展开/收起</p>
+        </div>
+    </footer>
+
+    <script>
+        // 节点折叠/展开逻辑
+        document.querySelectorAll('.node-toggle').forEach(toggle => {
+            toggle.addEventListener('click', function() {
+                const targetId = this.getAttribute('data-toggle');
+                const childrenContainer = document.getElementById(`${targetId}-children`);
+                const icon = this.querySelector('i');
+
+                if (childrenContainer) {
+                    // 切换展开/收起状态
+                    childrenContainer.classList.toggle('expanded');
+                    
+                    // 更新图标
+                    if (childrenContainer.classList.contains('expanded')) {
+                        icon.classList.remove('fa-plus');
+                        icon.classList.add('fa-minus');
+                    } else {
+                        icon.classList.remove('fa-minus');
+                        icon.classList.add('fa-plus');
+                    }
+                }
+            });
+        });
+
+        // 点击节点内容也可展开/收起
+        document.querySelectorAll('.node-card').forEach(card => {
+            card.addEventListener('click', function(e) {
+                if (e.target !== this) return;
+                
+                const toggle = this.parentElement.querySelector('.node-toggle');
+                if (toggle) {
+                    toggle.click();
+                }
+            });
+        });
+
+        // 全部展开
+        document.getElementById('expandAll').addEventListener('click', function() {
+            document.querySelectorAll('.node-children').forEach(container => {
+                container.classList.add('expanded');
+            });
+            document.querySelectorAll('.node-toggle i').forEach(icon => {
+                icon.classList.remove('fa-plus');
+                icon.classList.add('fa-minus');
+            });
+        });
+
+        // 全部收起（保留根节点）
+        document.getElementById('collapseAll').addEventListener('click', function() {
+            document.querySelectorAll('.node-children:not(#root-children)').forEach(container => {
+                container.classList.remove('expanded');
+            });
+            document.querySelectorAll('.node-toggle:not([data-toggle="root"]) i').forEach(icon => {
+                icon.classList.remove('fa-minus');
+                icon.classList.add('fa-plus');
+            });
+        });
+    </script>
+</body>
+</html>
